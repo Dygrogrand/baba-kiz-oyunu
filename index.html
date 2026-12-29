@@ -281,13 +281,20 @@ function ciz(){
 }
 
 function sayaciDurdur(){ clearInterval(zamanlayici); zamanlayici = null; }
-function bip(){
+function bip(frekans, sure, gecikme){
   try{
-    const o = ses.createOscillator(), g = ses.createGain();
-    o.frequency.value = 880; o.connect(g); g.connect(ses.destination);
-    g.gain.setValueAtTime(.25, ses.currentTime); g.gain.exponentialRampToValueAtTime(.001, ses.currentTime + .8);
-    o.start(); o.stop(ses.currentTime + .8);
+    const t = ses.currentTime + (gecikme || 0), o = ses.createOscillator(), g = ses.createGain();
+    o.frequency.value = frekans; o.connect(g); g.connect(ses.destination);
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + sure);
+    o.start(t); o.stop(t + sure);
   }catch(e){}
+}
+/* Son 10 saniyede saniyede bir bip; son 3 saniyede 2, 3 ve 4 bip ile hızlanır; bitişte uzun ton. */
+function saniyeSesi(kalan){
+  if (kalan <= 0){ bip(1320, 1.2); return; }
+  if (kalan > 10) return;
+  const adet = kalan === 3 ? 2 : kalan === 2 ? 3 : kalan === 1 ? 4 : 1;
+  for (let i = 0; i < adet; i++) bip(kalan <= 3 ? 1040 : 880, Math.min(.18, .8 / adet), i / adet);
 }
 function sayaciKur(k){
   sayaciDurdur();
@@ -309,7 +316,8 @@ $('sayacBtn').onclick = () => {
     $('sayacKalan').textContent = kalan > 0 ? kalan : 'Süre doldu!';
     $('sayacKalan').classList.toggle('son', kalan <= 5);
     $('sayacYol').style.width = (Math.max(kalan - 1, 0) / k.sn * 100) + '%';
-    if (kalan <= 0){ sayaciDurdur(); bip(); }
+    saniyeSesi(kalan);
+    if (kalan <= 0) sayaciDurdur();
   }, 1000);
 };
 
