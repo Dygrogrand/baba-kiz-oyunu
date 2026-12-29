@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baba Kız Oyunu</title>
+<meta name="claude:search" content="Baba ve kızın yılbaşında evde birlikte oynadığı Türkçe kart oyunu, 2027 Yılbaşı Özel. 28 kapalı karttan biri seçilir, görev, turnuva veya bilmece yapılır, kazanılan puan kaydedilir ve 765 üzerinden toplam puan tutulur. Kırmızı ve beyaz tonlarında yılbaşı görünümü var; geri sayım sayacı, hazır puan seçenekleri ve cevap gösterme düğmesi içerir. Aile oyunu, görev kartları, parti oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+/* Plan: tek tema, kırmızı beyaz yılbaşı. Solda kart ızgarası, sağda geçmiş rayı; açılan kart krem kâğıt. */
+:root{
+  color-scheme:dark;
+  --night:#7a0f1d; --panel:#94182a; --line:#bd4a58; --ink:#ffffff; --muted:#f6cdd2;
+  --gold:#ffffff; --red:#c81e2e; --green:#d2f7df; --paper:#ffffff; --paper-ink:#6d0d19;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --script:"Playfair Display",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-weight:500;line-height:1.45;
+  background-image:radial-gradient(circle at 10% 0,#a81f33 0,transparent 40%),radial-gradient(circle at 95% 100%,#560914 0,transparent 36%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+.sayfa{max-width:1280px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+.btn{border-radius:999px;padding:10px 18px;font-weight:800;transition:transform .12s,background .15s,border-color .15s}
+.btn:active{transform:scale(.97)}
+.btn-altin{background:var(--gold);color:var(--paper-ink)}.btn-altin:hover{background:#ffe1e4}
+.btn-hayalet{background:transparent;border:2px solid var(--line)}.btn-hayalet:hover{border-color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sayfa">
+
+<style>
+.isik{height:14px;background:radial-gradient(circle,var(--gold) 0 4px,rgba(255,255,255,.3) 5px 7px,transparent 8px) 0 0/46px 14px repeat-x;animation:kirp 2.4s ease-in-out infinite alternate}
+@keyframes kirp{from{opacity:.55}to{opacity:1}}
+.ust{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:16px 22px}
+.ust img{width:92px;height:92px;object-fit:cover;object-position:50% 28%;border-radius:22px;border:3px solid var(--gold);flex:none}
+.ust .baslik{flex:1 1 260px;min-width:0}
+.ust h1{font-family:var(--script);font-style:italic;font-weight:800;font-size:clamp(2.1rem,4.8vw,3.3rem);color:var(--gold)}
+.ust p{margin:4px 0 0;color:var(--muted);font-weight:700}
+.ust p b{color:var(--ink)}
+.puan{flex:0 1 300px;display:grid;gap:6px}
+.puan .sayi{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,6vw,4rem);line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
+.puan .sayi small{font-family:var(--body);font-size:1rem;font-weight:800;color:var(--muted)}
+.cubuk{height:12px;border-radius:99px;background:var(--night);overflow:hidden}
+.cubuk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc2c9,#fff);border-radius:99px;transition:width .4s}
+.puan .alt{font-size:.9rem;font-weight:700;color:var(--muted)}
+</style>
+<div class="isik" aria-hidden="true"></div>
+<header class="ust">
+  <img src="yilbasi-kirmizi.jpg" alt="Yılbaşı süsleri altında elleriyle kalp yapan baba ve kız çizimi">
+  <div class="baslik">
+    <h1>Baba Kız Günü!</h1>
+    <p><b>2027 Yılbaşı Özel</b> · Bir kart seç, görevi yap, puanı topla.</p>
+  </div>
+  <div class="puan" aria-live="polite">
+    <div class="sayi"><span id="toplam"></span><small>/ 765 puan</small></div>
+    <div class="cubuk"><i id="ilerleme"></i></div>
+    <div class="alt" id="ilerlemeYazi"></div>
+  </div>
+</header>
+
+<style>
+.govde{display:grid;gap:20px;align-items:start}
+@media (min-width:1040px){.govde{grid-template-columns:minmax(0,1fr) 300px}}
+.arac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.arac .bosluk{flex:1}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px}
+@media (min-width:1040px){.izgara{grid-template-columns:repeat(7,1fr)}}
+.kart{position:relative;aspect-ratio:747/1024;border-radius:14px;border:2px solid var(--gold);background:var(--panel) center/cover no-repeat;
+  box-shadow:0 10px 20px -10px #000;transition:transform .18s,box-shadow .18s;padding:0;display:block;width:100%}
+.kart:not(.bitti):hover{transform:translateY(-6px) rotate(-1.5deg);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 18px 26px -10px #000}
+.kart .no{position:absolute;top:6px;left:6px;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#fff;color:var(--paper-ink);border:2px solid transparent;
+  font-family:var(--display);font-weight:800;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.kart.bitti{background:var(--panel);border:2px dashed var(--line);box-shadow:none;cursor:default;display:grid;place-content:center;gap:4px;padding:8px;text-align:center}
+.kart.bitti .no{background:var(--line);color:#fff}
+.kart.bitti svg{width:32px;height:32px;margin:0 auto;fill:var(--gold)}
+.kart.bitti b{font-family:var(--display);font-size:1.5rem;line-height:1;font-weight:800;color:var(--gold)}
+.kart.bitti em{font-style:normal;font-size:.78rem;font-weight:800;color:var(--muted);line-height:1.2;overflow-wrap:anywhere}
+.ray{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:16px}
+.ray h2{font-size:1.35rem;margin-bottom:10px}
+.ray ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:520px;overflow-y:auto}
+.ray li{display:flex;align-items:center;gap:8px;background:var(--night);border-radius:14px;padding:8px 10px}
+.ray li span{flex:1;min-width:0;font-weight:700;font-size:.95rem}
+.ray li b{font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap}
+.ray li button{font-size:.8rem;font-weight:800;color:var(--gold);text-decoration:underline;padding:4px}
+.ray .bos{color:var(--muted);font-weight:700;margin:0}
+.bitis{display:none;background:var(--gold);color:var(--paper-ink);border-radius:24px;padding:18px 22px;text-align:center}
+.bitis.acik{display:block}
+.bitis h2{font-size:1.8rem}
+</style>
+<div class="bitis" id="bitis"><h2>Bütün kartlar bitti! Toplam <span id="bitisPuan"></span> puan. Mutlu yıllar!</h2></div>
+<div class="govde">
+  <main>
+    <div class="arac">
+      <button class="btn btn-altin" id="rastgele">Rastgele kart çek</button>
+      <span class="bosluk"></span>
+      <span id="sifirAlani"></span>
+    </div>
+    <div class="izgara" id="izgara"></div>
+  </main>
+  <aside class="ray">
+    <h2>Geçmiş</h2>
+    <div id="gecmis"></div>
+  </aside>
+</div>
+
+<style>
+.perde{position:fixed;inset:0;background:rgba(48,4,11,.88);display:none;padding:16px;z-index:10;overflow-y:auto}
+.perde.acik{display:flex}
+.buyuk{margin:auto;background:var(--paper);color:var(--paper-ink);border-radius:32px;width:100%;max-width:780px;padding:clamp(18px,3.5vw,36px);text-align:center;display:grid;gap:16px;
+  border:5px solid var(--gold);animation:cevir .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cevir{from{transform:perspective(900px) rotateY(80deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.kunye{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kunye span{font-weight:800;border-radius:99px;padding:4px 14px;font-size:.95rem}
+.kunye .tur{background:var(--paper-ink);color:var(--paper)}
+.kunye .rozet{background:var(--red);color:#fff}
+.buyuk .btn-altin{background:var(--red);color:#fff}.buyuk .btn-altin:hover{background:#a81826}
+.buyuk h2{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:800}
+.buyuk .metin{font-size:clamp(1.15rem,2.6vw,1.65rem);font-weight:700;margin:0;line-height:1.4}
+.ipucu{list-style:none;margin:0;padding:12px 16px;display:grid;gap:6px;background:#fbe8ea;border-radius:18px;font-size:clamp(1.1rem,2.4vw,1.45rem);font-weight:800}
+.sayac{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.sayac .kalan{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;min-width:3ch;font-variant-numeric:tabular-nums}
+.sayac .kalan.son{color:var(--red)}
+.sayac .yol{flex:1 1 180px;max-width:320px;height:14px;border-radius:99px;background:#f6d3d7;overflow:hidden}
+.sayac .yol i{display:block;height:100%;width:100%;background:var(--red);border-radius:99px;transition:width 1s linear}
+.buyuk .btn-hayalet{border-color:#efc3c8;background:#fff}.buyuk .btn-hayalet:hover{border-color:var(--red)}
+.cevap{background:#dff5ea;border:2px solid #1f8f67;color:#11553d;border-radius:18px;padding:12px;font-size:1.6rem;font-weight:800}
+.puanla{display:grid;gap:10px;background:#fbe8ea;border-radius:20px;padding:12px}
+.puanla label{font-weight:800;color:#8c4750}
+.secenek{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.secenek{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.secenek button{background:#fff;border:3px solid #efc3c8;border-radius:16px;padding:10px 8px 8px;font-weight:800;display:grid;gap:2px;justify-items:center;text-align:center;font-size:1.05rem}
+.secenek button b{font-family:var(--display);font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
+.secenek button small{font-size:.8rem;color:#8c4750;font-weight:800}
+.btn-yesil:disabled{background:#b9c7c0;cursor:not-allowed}
+.secenek button[aria-pressed="true"]{border-color:var(--red);background:#ffe9e6}
+.elle{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.elle input{width:110px;font:800 2rem var(--display);text-align:center;border:3px solid #efc3c8;border-radius:16px;padding:4px;color:var(--paper-ink);background:#fff}
+.yuvar{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #efc3c8;font-weight:800;font-size:1.05rem}
+.yuvar:hover{border-color:var(--red)}
+.alt-dugme{display:flex;flex-wrap:wrap;gap:12px}
+.alt-dugme .btn{flex:1 1 200px;padding:16px;font-size:1.2rem}
+.btn-yesil{background:#1f8f67;color:#fff}.btn-yesil:hover{background:#18775a}
+#konfeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+</style>
+<div class="perde" id="perde" role="dialog" aria-modal="true" aria-labelledby="kBaslik">
+  <div class="buyuk" id="buyuk">
+    <div class="kunye"><span class="tur" id="kTur"></span><span class="rozet" id="kRozet"></span></div>
+    <h2 id="kBaslik"></h2>
+    <p class="metin" id="kMetin"></p>
+    <ul class="ipucu" id="kListe"></ul>
+    <div class="sayac" id="sayac">
+      <button class="btn btn-hayalet" id="sayacBtn"></button>
+      <div class="yol"><i id="sayacYol"></i></div>
+      <div class="kalan" id="sayacKalan"></div>
+    </div>
+    <div id="cevapAlani"></div>
+    <div class="puanla">
+      <label for="puan" id="puanEtiket">Kazanılan puan</label>
+      <div class="secenek" id="secenek"></div>
+      <div class="elle" id="elle">
+        <button class="yuvar" id="eksi"></button>
+        <input type="number" id="puan" inputmode="numeric">
+        <button class="yuvar" id="arti"></button>
+        <button class="btn btn-hayalet" id="sifirPuan">0 puan</button>
+        <button class="btn btn-hayalet" id="tamPuan">Tam puan</button>
+      </div>
+    </div>
+    <div class="alt-dugme">
+      <button class="btn btn-hayalet" id="kapat">Kartı geri kapat</button>
+      <button class="btn btn-yesil" id="kaydet">Puanı kaydet</button>
+    </div>
+  </div>
+</div>
+<canvas id="konfeti"></canvas>
+
+</div>
+<script>
+const SIRA4 = (a, b, c) => [{l:'1.lik', p:a}, {l:'2.lik', p:b}, {l:'3.lük', p:c}, {l:'4.lük', p:0}];
+const KARTLAR = [
+  {id:1, tur:'Ev Olimpiyatları', pts:30, title:'Dart Borsası', text:'İlk dartını at. Kazandığın puanı cebine koyabilir veya ikinci atışı yaparak risk alabilirsin. İkinci atışın ilkinden yüksekse iki atışın puanı toplanır, değilse sıfırlanır. En fazla 30 puan kazanabilirsin.', adim:1},
+  {id:2, tur:'Ev Olimpiyatları', pts:20, title:'Tam İsabet', text:'3 dartla toplam 35 puana ulaşmaya çalış.', sec:[{l:'Tam 35', p:20}, {l:'1–7 puan fark', p:15}, {l:'8–15 puan fark', p:10}, {l:'15’ten fazla fark', p:0}]},
+  {id:3, tur:'Ev Olimpiyatları', pts:20, title:'Bowling Curling', text:'Koridora bir hedef çizgisi belirleyin. Babanla sırayla bowling topunu yuvarlayın. Topunu çizgiye en yakın noktada durduran turu kazanır. 3’e varan kazanır.'},
+  {id:4, tur:'Ev Olimpiyatları', pts:30, title:'Kâğıt Uçak', text:'Bir kâğıt uçak tasarla. Babanın belirlediği piste en yakın inişi yapmaya çalış. 3 deneme hakkın var.'},
+  {id:5, tur:'Ev Olimpiyatları', pts:20, sn:60, title:'Kule Laboratuvarı', text:'Babanla 15’er tavla pulu alın. 60 saniye içinde kendi kendine ayakta durabilen en yüksek kuleyi yapan kazanır.'},
+  {id:6, tur:'Aile Turnuvaları', pts:30, title:'Havadaki Top Avcıları', text:'Annen, anneannen, baban ve sen havada duran topları vurma oyununda yarışın. Herkesin eşit sayıda atış hakkı olacak.', sec:SIRA4(30, 20, 10)},
+  {id:7, tur:'Aile Turnuvaları', pts:30, title:'Büyük Dart Düellosu', text:'Babanla 15’er atışlık bir dart karşılaşması yap. Toplam puanı yüksek olan kazanır.', sec:[{l:'Galibiyet', p:30}, {l:'Mağlubiyet', p:0}]},
+  {id:8, tur:'Aile Turnuvaları', pts:30, title:'Anneye Karşı Tavla', text:'Annenle tavla oyna. 2’ye varan kazanır.', sec:[{l:'2-0 galibiyet', p:30}, {l:'2-1 galibiyet', p:15}, {l:'Mağlubiyet', p:0}]},
+  {id:9, tur:'Aile Turnuvaları', pts:20, title:'Anneanneye Karşı Kule', text:'Anneannenle tahtadan kule oyunu oyna. Kuleyi devirmeden oyunu kazanırsan 20 puan senin!', sec:[{l:'Galibiyet', p:20}, {l:'Mağlubiyet', p:0}]},
+  {id:10, tur:'Aile Turnuvaları', pts:40, title:'Aile İsim-Şehir Şampiyonası', text:'Annen, anneannen, baban ve sen 6 tur isim-şehir oynayın.', sec:SIRA4(40, 30, 20)},
+  {id:11, tur:'Aile Turnuvaları', pts:30, title:'Büyük Aile Tombalası', text:'Evdeki herkesle tombala oyna. 3 tombala galibiyetine ulaşma sırasına göre puan kazan.', sec:SIRA4(30, 20, 10)},
+  {id:12, tur:'Strateji ve Masa Oyunları', pts:30, title:'Zar Kâhini', text:'Baban 2 zarı atmadan önce toplamın 7’den küçük, 7’ye eşit veya 7’den büyük olacağını tahmin et. 10 kere oynayın. Her doğru tahmin 3 puan.', adim:3},
+  {id:13, tur:'Strateji ve Masa Oyunları', pts:30, sn:20, title:'İskambil Dedektifi', text:'Baban masaya açık 8 iskambil kartı koyacak. Kartları 20 saniye incele. Gözlerini kapattığında baban bir kartı değiştirecek. Değişen kartı bulmaya çalış. 3 denemede her doğru cevap 10 puan.', adim:10},
+  {id:14, tur:'Dedektiflik ve Zekâ', pts:30, title:'Kayıp Hazine', text:'Baban evde bir nesne saklayacak. Yerini bulmak için yalnızca 6 adet evet-hayır sorusu sorabilirsin.'},
+  {id:15, tur:'Dedektiflik ve Zekâ', pts:40, title:'Üç Şüpheli', text:'Çikolatayı Ali, Ece ve Can’dan biri aldı. Sadece biri doğru söylüyor. Çikolatayı kim aldı?', liste:['Ali: Ece aldı.', 'Ece: Ben almadım.', 'Can: Ali almadı.'], ans:'Ali'},
+  {id:16, tur:'Dedektiflik ve Zekâ', pts:40, title:'Gizli Kasa', text:'Kasanın şifresi 3 farklı rakamdan oluşuyor. Kasanın şifresini bul!', liste:['İlk rakam üçüncü rakamın 2 katı.', 'İkinci rakam 3.', 'Rakamların toplamı 9.'], ans:'432'},
+  {id:17, tur:'Dedektiflik ve Zekâ', pts:15, title:'Kimim Ben?', text:'Baban bir hayvan, meslek veya nesne seçecek. Sadece evet-hayır sorularıyla 6 soruda ne olduğunu bulmaya çalış. Sonra roller değişecek.'},
+  {id:18, tur:'Dedektiflik ve Zekâ', pts:25, title:'Üç Basamaklı Kurtarma Şifresi', text:'Gizli şifre nedir?', liste:['Aradığın sayı 400 ile 500 arasında.', 'Rakamlarının toplamı 10.', 'Son rakam ortadaki rakamın 2 katı.'], ans:'424'},
+  {id:19, tur:'Matematik ve Gerçek Hayat', pts:15, title:'En İyi Teklif', text:'A mağazası 4 kalemi 24 TL’ye, B mağazası 6 kalemi 30 TL’ye satıyor. Hangi mağazada bir kalem daha ucuz?', ans:'B mağazası'},
+  {id:20, tur:'Matematik ve Gerçek Hayat', pts:30, title:'Fiyat Tahmin Yarışması', text:'Annen market uygulamasından 3 ürün seçecek. Babanla ürünlerin fiyatlarını tahmin edin. Annen gerçek fiyatı açıklayacak. Her üründe en yakın tahmini yapan 10 puan kazanır.', adim:10},
+  {id:21, tur:'Matematik ve Gerçek Hayat', pts:10, title:'Yarış Arabası Mühendisi', text:'Senin yarış araban her turda 15 metre, babanın arabası ise 12 metre gidiyor. 4 tur sonunda babandan kaç metre önde olursun?', ans:'12 metre'},
+  {id:22, tur:'İngilizce Maceraları', pts:15, title:'Animal Director', text:'Baban sana İngilizce 3 hayvan adı söyleyecek. Konuşmadan bu hayvanları canlandır. Doğru canlandırdığın her hayvan için 5 puan kazanırsın.'},
+  {id:23, tur:'Hayal Gücü ve Yaratıcılık', pts:30, title:'Ailemiz 2040', text:'2040 yılında bütün ailenizin nasıl görüneceğini hayal et ve resmini çiz. Herkesin o yıl kaç yaşında olacağını, nasıl görüneceğini ve neler yaptığını düşün.'},
+  {id:24, tur:'Hayal Gücü ve Yaratıcılık', pts:30, title:'2035 Zaman Kapsülü', text:'2035 yılında açmak üzere gelecekteki kendine bir mektup yaz. Mektubunda bugünkü favori oyununu, en komik aile anını ve gelecekte yapmak istediğin bir şeyi anlat. Mektubunu 2035 yılına kadar sakla.'},
+  {id:25, tur:'Dijital Maceralar', pts:30, title:'Makro Dedektif', text:'Baban iPad ile evdeki 3 farklı eşyanın çok yakın plan fotoğrafını çekecek. Fotoğraflara bakarak hangi eşyalar olduklarını tahmin et. Her doğru tahmin 10 puan.', adim:10},
+  {id:26, tur:'Dijital Maceralar', pts:25, title:'Dünyanın Neresindeyiz?', text:'iPad’deki harita uygulamasında aşağıdaki yerleri bul. Her doğru yer 5 puan kazandırır.', liste:['İstanbul', 'Berlin', 'Londra', 'Japonya', 'Avustralya']},
+  {id:27, tur:'Dijital Maceralar', pts:40, title:'Pummel Party Şampiyonası', text:'Babanla Pummel Party oyna. Oyuncu sayısına bakılmaksızın oyunu bitirdiğin sıraya göre puan kazan.', sec:[{l:'Sonuncu', p:0}, {l:'Sondan 2.', p:5}, {l:'Sondan 3.', p:15}, {l:'Sondan 4.', p:20}, {l:'Sondan 5.', p:25}, {l:'Sondan 6.', p:30}, {l:'Sondan 7.', p:35}, {l:'Sondan 8.', p:40}]},
+  {id:28, tur:'Dijital Maceralar', pts:30, title:'Monopoly Patronu', text:'Tablette 4 kişilik bir Monopoly oyunu oyna.', sec:SIRA4(30, 20, 10)}
+];
+const BUL = Object.fromEntries(KARTLAR.map(k => [k.id, k]));
+const ANAHTAR = 'baba-kiz-oyunu-2027-yilbasi';
+const $ = id => document.getElementById(id);
+const YILDIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>';
+
+let S = {deck:[], history:[], active:null, temp:0, cevap:false};
+let zamanlayici = null, ses = null;
+
+function karistir(){
+  const d = KARTLAR.map(k => k.id);
+  for (let i = d.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function gecerli(s){
+  return s && Array.isArray(s.deck) && s.deck.length === KARTLAR.length && new Set(s.deck).size === KARTLAR.length && s.deck.every(id => BUL[id]) && Array.isArray(s.history);
+}
+function sakla(){ try{ localStorage.setItem(ANAHTAR, JSON.stringify({deck:S.deck, history:S.history})); }catch(e){} }
+function yukle(){ try{ return JSON.parse(localStorage.getItem(ANAHTAR)); }catch(e){ return null; } }
+
+function ciz(){
+  const bitenler = new Map(S.history.map(h => [h.cardId, h]));
+  const toplam = S.history.reduce((t, h) => t + h.points, 0);
+  const hepsi = bitenler.size === KARTLAR.length;
+  $('toplam').textContent = toplam;
+  $('ilerleme').style.width = (bitenler.size / KARTLAR.length * 100) + '%';
+  $('ilerlemeYazi').textContent = bitenler.size + ' / ' + KARTLAR.length + ' kart oynandı';
+  $('bitis').classList.toggle('acik', hepsi);
+  $('bitisPuan').textContent = toplam;
+  $('rastgele').disabled = hepsi;
+  $('rastgele').style.opacity = hepsi ? .4 : 1;
+
+  const iz = $('izgara'); iz.textContent = '';
+  S.deck.forEach((id, i) => {
+    const k = BUL[id], h = bitenler.get(id);
+    const el = document.createElement(h ? 'div' : 'button');
+    el.className = 'kart' + (h ? ' bitti' : '');
+    const no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1; el.append(no);
+    if (h){
+      el.insertAdjacentHTML('beforeend', YILDIZ);
+      const b = document.createElement('b'); b.textContent = '+' + h.points;
+      const em = document.createElement('em'); em.textContent = k.title;
+      el.append(b, em);
+    } else {
+      el.style.backgroundImage = 'url(yilbasi-kirmizi.jpg)';
+      el.setAttribute('aria-label', (i + 1) + ' numaralı kartı aç');
+      el.onclick = () => ac(id);
+    }
+    iz.append(el);
+  });
+
+  const g = $('gecmis'); g.textContent = '';
+  if (!S.history.length){
+    const p = document.createElement('p'); p.className = 'bos'; p.textContent = 'Henüz puan kazanılmadı. İlk kartı seçin!'; g.append(p);
+  } else {
+    const ol = document.createElement('ol');
+    [...S.history].reverse().forEach(h => {
+      const li = document.createElement('li');
+      const s = document.createElement('span'); s.textContent = BUL[h.cardId].title;
+      const b = document.createElement('b'); b.textContent = '+' + h.points;
+      const u = document.createElement('button'); u.textContent = 'Geri al';
+      u.onclick = () => { S.history = S.history.filter(x => x.id !== h.id); sakla(); ciz(); };
+      li.append(s, b, u); ol.append(li);
+    });
+    g.append(ol);
+  }
+}
+
+function sayaciDurdur(){ clearInterval(zamanlayici); zamanlayici = null; }
+function bip(){
+  try{
+    const o = ses.createOscillator(), g = ses.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ses.destination);
+    g.gain.setValueAtTime(.25, ses.currentTime); g.gain.exponentialRampToValueAtTime(.001, ses.currentTime + .8);
+    o.start(); o.stop(ses.currentTime + .8);
+  }catch(e){}
+}
+function sayaciKur(k){
+  sayaciDurdur();
+  $('sayac').style.display = k.sn ? '' : 'none';
+  if (!k.sn) return;
+  $('sayacBtn').textContent = 'Süreyi başlat';
+  $('sayacKalan').textContent = k.sn; $('sayacKalan').classList.remove('son');
+  $('sayacYol').style.transition = 'none'; $('sayacYol').style.width = '100%';
+}
+$('sayacBtn').onclick = () => {
+  const k = BUL[S.active]; if (!k || !k.sn) return;
+  try{ ses = ses || new (window.AudioContext || window.webkitAudioContext)(); ses.resume(); }catch(e){}
+  sayaciKur(k);
+  let kalan = k.sn;
+  $('sayacBtn').textContent = 'Baştan başlat';
+  requestAnimationFrame(() => { $('sayacYol').style.transition = ''; $('sayacYol').style.width = ((kalan - 1) / k.sn * 100) + '%'; });
+  zamanlayici = setInterval(() => {
+    kalan--;
+    $('sayacKalan').textContent = kalan > 0 ? kalan : 'Süre doldu!';
+    $('sayacKalan').classList.toggle('son', kalan <= 5);
+    $('sayacYol').style.width = (Math.max(kalan - 1, 0) / k.sn * 100) + '%';
+    if (kalan <= 0){ sayaciDurdur(); bip(); }
+  }, 1000);
+};
+
+function cevabiCiz(){
+  const k = BUL[S.active], a = $('cevapAlani'); a.textContent = '';
+  if (!k || !k.ans) return;
+  if (S.cevap){
+    const d = document.createElement('div'); d.className = 'cevap'; d.textContent = k.ans; a.append(d);
+  } else {
+    const b = document.createElement('button'); b.className = 'btn btn-altin'; b.style.width = '100%'; b.textContent = 'Cevabı göster (sadece baba)';
+    b.onclick = () => { S.cevap = true; cevabiCiz(); }; a.append(b);
+  }
+}
+
+/* Puan: hiçbir kartta kartın en yüksek puanının üstüne çıkılamaz. */
+function enFazla(){ const k = BUL[S.active]; return k ? k.pts : 0; }
+function sinirla(v){ return Math.min(enFazla(), Math.max(0, Math.round(Number(v) || 0))); }
+function secenekIsaretle(){ document.querySelectorAll('#secenek button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === S.temp))); }
+function kaydetDurum(){ const k = BUL[S.active]; $('kaydet').disabled = !!(k && k.sec && S.temp === null); }
+function puanAyarla(v){ S.temp = sinirla(v); $('puan').value = S.temp; secenekIsaretle(); kaydetDurum(); }
+$('puan').oninput = e => {
+  S.temp = sinirla(e.target.value);
+  if (e.target.value !== '' && Number(e.target.value) !== S.temp) e.target.value = S.temp;
+  secenekIsaretle();
+};
+$('eksi').onclick = () => puanAyarla(S.temp - (BUL[S.active].adim || 5));
+$('arti').onclick = () => puanAyarla(S.temp + (BUL[S.active].adim || 5));
+$('sifirPuan').onclick = () => puanAyarla(0);
+$('tamPuan').onclick = () => puanAyarla(enFazla());
+
+function ac(id, koru){
+  const k = BUL[id]; if (!k || S.history.some(h => h.cardId === id)) return;
+  S.active = id;
+  if (!koru){ S.temp = k.sec ? null : k.pts; S.cevap = false; }
+  if (!k.sec && S.temp === null) S.temp = k.pts;
+  if (k.sec && !k.sec.some(o => o.p === S.temp)) S.temp = null;
+  $('kTur').textContent = k.tur;
+  $('kRozet').textContent = k.pts + ' puan';
+  $('kBaslik').textContent = k.title;
+  $('kMetin').textContent = k.text;
+  const ul = $('kListe'); ul.textContent = ''; ul.style.display = k.liste ? '' : 'none';
+  (k.liste || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+  const sc = $('secenek'); sc.textContent = ''; sc.style.display = k.sec ? '' : 'none';
+  (k.sec || []).forEach(o => {
+    const b = document.createElement('button'); b.dataset.p = o.p;
+    const s = document.createElement('span'); s.textContent = o.l;
+    const p = document.createElement('b'); p.textContent = o.p;
+    const u = document.createElement('small'); u.textContent = 'puan';
+    b.append(s, p, u); b.onclick = () => puanAyarla(o.p); sc.append(b);
+  });
+  const adim = k.adim || 5;
+  $('eksi').textContent = '−' + adim; $('eksi').setAttribute('aria-label', adim + ' puan azalt');
+  $('arti').textContent = '+' + adim; $('arti').setAttribute('aria-label', adim + ' puan artır');
+  $('puan').min = 0; $('puan').max = k.pts; $('puan').step = adim;
+  $('elle').style.display = k.sec ? 'none' : '';
+  $('puanEtiket').textContent = k.sec ? 'Sonucu seç' : 'Kazanılan puan (en fazla ' + k.pts + ')';
+  if (S.temp === null){ secenekIsaretle(); kaydetDurum(); } else puanAyarla(S.temp);
+  sayaciKur(k); cevabiCiz();
+  const b = $('buyuk'); b.style.animation = 'none'; b.offsetWidth; b.style.animation = '';
+  $('perde').classList.add('acik'); $('perde').scrollTop = 0;
+  if (!$('kaydet').disabled) $('kaydet').focus({preventScroll:true});
+}
+function kapat(){ sayaciDurdur(); S.active = null; $('perde').classList.remove('acik'); }
+$('kapat').onclick = kapat;
+$('perde').onclick = e => { if (e.target === $('perde')) kapat(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.active) kapat(); });
+$('kaydet').onclick = () => {
+  if (!S.active || $('kaydet').disabled) return;
+  const p = sinirla(S.temp);
+  S.history.push({id:Date.now(), cardId:S.active, points:p});
+  kapat(); sakla(); ciz();
+  if (p > 0) konfeti();
+};
+$('rastgele').onclick = () => {
+  const bitti = new Set(S.history.map(h => h.cardId));
+  const kalan = S.deck.filter(id => !bitti.has(id));
+  if (kalan.length) ac(kalan[Math.floor(Math.random() * kalan.length)]);
+};
+
+function sifirDugmesi(){
+  const a = $('sifirAlani'); a.textContent = '';
+  const b = document.createElement('button'); b.className = 'btn btn-hayalet'; b.textContent = 'Oyunu sıfırla ve karıştır';
+  b.onclick = () => {
+    if (!S.history.length){ yeniOyun(); return; }
+    a.textContent = '';
+    const y = document.createElement('span'); y.textContent = 'Bütün puanlar silinsin mi? '; y.style.fontWeight = 800;
+    const e = document.createElement('button'); e.className = 'btn btn-altin'; e.textContent = 'Evet, sıfırla'; e.onclick = yeniOyun;
+    const v = document.createElement('button'); v.className = 'btn btn-hayalet'; v.textContent = 'Vazgeç'; v.style.marginLeft = '8px'; v.onclick = sifirDugmesi;
+    a.append(y, e, v);
+  };
+  a.append(b);
+}
+function yeniOyun(){ S.deck = karistir(); S.history = []; sakla(); sifirDugmesi(); ciz(); }
+
+function konfeti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('konfeti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const renk = ['#ffffff','#ffd0d5','#2f9d5f','#f3c552'];
+  const p = Array.from({length:90}, () => ({x:Math.random()*c.width, y:-20-Math.random()*c.height*.4, w:6+Math.random()*8, h:10+Math.random()*10,
+    vy:3+Math.random()*4, vx:-1.2+Math.random()*2.4, a:Math.random()*6, va:-.2+Math.random()*.4, c:renk[Math.floor(Math.random()*renk.length)]}));
+  const t0 = performance.now();
+  (function kare(t){
+    x.clearRect(0,0,c.width,c.height);
+    if (t - t0 > 2300) return;
+    x.globalAlpha = Math.min(1, (2300 - (t - t0)) / 500);
+    p.forEach(o => {
+      o.y += o.vy; o.x += o.vx; o.a += o.va;
+      x.save(); x.translate(o.x, o.y); x.rotate(o.a); x.fillStyle = o.c; x.fillRect(-o.w/2, -o.h/2, o.w, o.h); x.restore();
+    });
+    requestAnimationFrame(kare);
+  })(t0);
+}
+
+function basla(veri){
+  const kayit = gecerli(veri) ? veri : yukle();
+  if (gecerli(kayit)){
+    S.deck = kayit.deck;
+    S.history = kayit.history.filter(h => h && BUL[h.cardId] && typeof h.points === 'number');
+  } else { S.deck = karistir(); sakla(); }
+  sifirDugmesi(); ciz();
+  if (veri && veri.active && BUL[veri.active]){ S.temp = veri.temp ?? null; S.cevap = !!veri.cevap; ac(veri.active, true); }
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({deck:S.deck, history:S.history, active:S.active, temp:S.temp, cevap:S.cevap}));
+if (hot && hot.ready) hot.ready(basla); else basla((hot && hot.data) || {});
+</script>
+</body>
+</html>
