@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baba Kız Oyunu</title>
-<meta name="claude:search" content="Baba ve kızın yılbaşında evde birlikte oynadığı Türkçe kart oyunu, 2027 Yılbaşı Özel. 28 kapalı karttan biri seçilir, görev, turnuva veya bilmece yapılır, kazanılan puan kaydedilir ve 765 üzerinden toplam puan tutulur. Kırmızı ve beyaz tonlarında yılbaşı görünümü var; geri sayım sayacı, hazır puan seçenekleri ve cevap gösterme düğmesi içerir. Aile oyunu, görev kartları, parti oyunu.">
+<meta name="claude:search" content="Baba ve kızın yılbaşında evde birlikte oynadığı Türkçe kart oyunu, 2027 Yılbaşı Özel. 28 kapalı karttan biri seçilir, görev, turnuva veya bilmece yapılır, kazanılan puan kaydedilir ve 765 üzerinden toplam puan tutulur. Siyah zemin üzerinde kırmızı ve beyaz yılbaşı görünümü var; geri sayım sayacı, hazır puan seçenekleri ve cevap gösterme düğmesi içerir. Aile oyunu, görev kartları, parti oyunu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
-/* Plan: tek tema, kırmızı beyaz yılbaşı. Solda kart ızgarası, sağda geçmiş rayı; açılan kart krem kâğıt. */
+/* Plan: tek tema, siyah zemin, kırmızı kartlar, beyaz yazı. Solda kart ızgarası, sağda geçmiş rayı; açılan kart krem kâğıt. */
 :root{
   color-scheme:dark;
-  --night:#7a0f1d; --panel:#94182a; --line:#bd4a58; --ink:#ffffff; --muted:#f6cdd2;
+  --night:#0c0a0b; --panel:#1b1517; --line:#40292e; --ink:#ffffff; --muted:#cbbcc0;
   --gold:#ffffff; --red:#c81e2e; --green:#d2f7df; --paper:#ffffff; --paper-ink:#6d0d19;
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito","Segoe UI",system-ui,sans-serif;
@@ -20,7 +20,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--night);color:var(--ink);font-family:var(--body);font-weight:500;line-height:1.45;
-  background-image:radial-gradient(circle at 10% 0,#a81f33 0,transparent 40%),radial-gradient(circle at 95% 100%,#560914 0,transparent 36%)}
+  background-image:radial-gradient(circle at 8% 0,#3a0a13 0,transparent 42%),radial-gradient(circle at 95% 100%,#2a070e 0,transparent 38%)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
@@ -48,7 +48,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 .puan .sayi{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,6vw,4rem);line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
 .puan .sayi small{font-family:var(--body);font-size:1rem;font-weight:800;color:var(--muted)}
 .cubuk{height:12px;border-radius:99px;background:var(--night);overflow:hidden}
-.cubuk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc2c9,#fff);border-radius:99px;transition:width .4s}
+.cubuk i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#ff8a95);border-radius:99px;transition:width .4s}
 .puan .alt{font-size:.9rem;font-weight:700;color:var(--muted)}
 </style>
 <div class="isik" aria-hidden="true"></div>
@@ -111,7 +111,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 </div>
 
 <style>
-.perde{position:fixed;inset:0;background:rgba(48,4,11,.88);display:none;padding:16px;z-index:10;overflow-y:auto}
+.perde{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;padding:16px;z-index:10;overflow-y:auto}
 .perde.acik{display:flex}
 .buyuk{margin:auto;background:var(--paper);color:var(--paper-ink);border-radius:32px;width:100%;max-width:780px;padding:clamp(18px,3.5vw,36px);text-align:center;display:grid;gap:16px;
   border:5px solid var(--gold);animation:cevir .45s cubic-bezier(.2,.9,.3,1.2)}
