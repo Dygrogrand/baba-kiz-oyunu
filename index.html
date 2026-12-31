@@ -39,7 +39,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 .isik{height:14px;background:radial-gradient(circle,var(--gold) 0 4px,rgba(255,255,255,.3) 5px 7px,transparent 8px) 0 0/46px 14px repeat-x;animation:kirp 2.4s ease-in-out infinite alternate}
 @keyframes kirp{from{opacity:.55}to{opacity:1}}
 .ust{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:16px 22px}
-.ust img{width:92px;height:92px;object-fit:cover;object-position:50% 28%;border-radius:22px;border:3px solid var(--gold);flex:none}
+.ust img{width:92px;height:92px;object-fit:cover;object-position:50% 35%;border-radius:22px;border:3px solid var(--gold);flex:none}
 .ust .baslik{flex:1 1 260px;min-width:0}
 .ust h1{font-family:var(--script);font-style:italic;font-weight:800;font-size:clamp(2.1rem,4.8vw,3.3rem);color:var(--gold)}
 .ust p{margin:4px 0 0;color:var(--muted);font-weight:700}
@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 </style>
 <div class="isik" aria-hidden="true"></div>
 <header class="ust">
-  <img src="yilbasi-kirmizi.jpg" alt="Yılbaşı süsleri altında elleriyle kalp yapan baba ve kız çizimi">
+  <img src="kart-yilbasi.jpg" alt="Yılbaşı süsleri altında yılbaşı şapkalı baba ile kızının elleriyle kalp yaptığı çizim">
   <div class="baslik">
     <h1>Baba Kız Günü!</h1>
     <p><b>2027 Yılbaşı Özel</b> · Bir kart seç, görevi yap, puanı topla.</p>
@@ -72,10 +72,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 .arac .bosluk{flex:1}
 .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px}
 @media (min-width:1040px){.izgara{grid-template-columns:repeat(7,1fr)}}
-.kart{position:relative;aspect-ratio:747/1024;border-radius:14px;border:2px solid var(--gold);background:var(--panel) center/cover no-repeat;
+.kart{position:relative;aspect-ratio:800/1097;border-radius:14px;border:2px solid var(--gold);background:var(--panel) center/cover no-repeat;
   box-shadow:0 10px 20px -10px #000;transition:transform .18s,box-shadow .18s;padding:0;display:block;width:100%}
 .kart:not(.bitti):hover{transform:translateY(-6px) rotate(-1.5deg);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 18px 26px -10px #000}
-.kart .no{position:absolute;top:6px;left:6px;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#fff;color:var(--paper-ink);border:2px solid transparent;
+.kart .no{position:absolute;top:6px;left:6px;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;border:2px solid #fff;
   font-family:var(--display);font-weight:800;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .kart.bitti{background:var(--panel);border:2px dashed var(--line);box-shadow:none;cursor:default;display:grid;place-content:center;gap:4px;padding:8px;text-align:center}
 .kart.bitti .no{background:var(--line);color:#fff}
@@ -256,7 +256,7 @@ function ciz(){
       const em = document.createElement('em'); em.textContent = k.title;
       el.append(b, em);
     } else {
-      el.style.backgroundImage = 'url(yilbasi-kirmizi.jpg)';
+      el.style.backgroundImage = 'url(kart-yilbasi.jpg)';
       el.setAttribute('aria-label', (i + 1) + ' numaralı kartı aç');
       el.onclick = () => ac(id);
     }
